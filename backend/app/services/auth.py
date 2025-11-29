@@ -47,10 +47,14 @@ UNIVERSITY_DOMAINS = {
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    # Bcrypt has a 72-byte limit for passwords
+    plain_password = plain_password[:72]
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
+    # Bcrypt has a 72-byte limit for passwords
+    password = password[:72]
     return pwd_context.hash(password)
 
 
