@@ -83,7 +83,7 @@ async def add_skill(
     return {"message": "Skill added successfully", "skill": skill.name}
 
 
-@router.get("/", response_model=List[UserPublicResponse])
+@router.get("", response_model=List[UserPublicResponse])
 async def search_users(
     query: str = None,
     skill: str = None,
