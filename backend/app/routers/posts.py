@@ -9,7 +9,7 @@ from ..services.auth import get_current_user
 router = APIRouter(prefix="/api/posts", tags=["Posts"])
 
 
-@router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 async def create_post(
     post_data: PostCreate,
     current_user: User = Depends(get_current_user),
@@ -30,7 +30,7 @@ async def create_post(
     return post
 
 
-@router.get("/", response_model=List[PostResponse])
+@router.get("", response_model=List[PostResponse])
 async def get_posts(
     visibility: str = None,
     university_only: bool = False,

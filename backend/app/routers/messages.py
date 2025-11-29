@@ -10,7 +10,7 @@ from ..services.auth import get_current_user
 router = APIRouter(prefix="/api/messages", tags=["Messages"])
 
 
-@router.post("/", response_model=MessageResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=MessageResponse, status_code=status.HTTP_201_CREATED)
 async def send_message(
     message_data: MessageCreate,
     current_user: User = Depends(get_current_user),

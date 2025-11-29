@@ -15,7 +15,7 @@ UPLOAD_DIR = "uploads/voiceovers"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
-@router.post("/", response_model=VoiceoverResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=VoiceoverResponse, status_code=status.HTTP_201_CREATED)
 async def upload_voiceover(
     title: str = Form(...),
     description: Optional[str] = Form(None),
@@ -53,7 +53,7 @@ async def upload_voiceover(
     return voiceover
 
 
-@router.get("/", response_model=List[VoiceoverResponse])
+@router.get("", response_model=List[VoiceoverResponse])
 async def get_voiceovers(
     visibility: str = None,
     university_only: bool = False,

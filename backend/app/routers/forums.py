@@ -12,7 +12,7 @@ from ..services.auth import get_current_user
 router = APIRouter(prefix="/api/forums", tags=["Forums"])
 
 
-@router.post("/", response_model=ForumResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ForumResponse, status_code=status.HTTP_201_CREATED)
 async def create_forum(
     forum_data: ForumCreate,
     current_user: User = Depends(get_current_user),
@@ -49,7 +49,7 @@ async def create_forum(
     )
 
 
-@router.get("/", response_model=List[ForumResponse])
+@router.get("", response_model=List[ForumResponse])
 async def get_forums(
     category: str = None,
     skill: str = None,
