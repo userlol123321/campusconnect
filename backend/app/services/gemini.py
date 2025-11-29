@@ -2,10 +2,18 @@ import os
 import json
 import logging
 from typing import List, Dict, Any
-from google import genai
-from google.genai import types
 
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+client = None
+
+def get_client():
+    global client
+    if client is None:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY environment variable is not set")
+        from google import genai
+        client = genai.Client(api_key=api_key)
+    return client
 
 
 async def generate_script(
@@ -17,6 +25,8 @@ async def generate_script(
     target_audience: str = None,
     additional_notes: str = None
 ) -> Dict[str, Any]:
+    from google.genai import types
+    
     prompt = f"""You are an expert content creator and scriptwriter for social media. 
 Generate a complete, engaging script for the following:
 
@@ -44,7 +54,8 @@ Format your response as JSON with the following structure:
 """
 
     try:
-        response = client.models.generate_content(
+        genai_client = get_client()
+        response = genai_client.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -71,6 +82,8 @@ async def generate_location_suggestions(
     city: str = None,
     indoor_outdoor: str = None
 ) -> Dict[str, Any]:
+    from google.genai import types
+    
     prompt = f"""You are a location scout expert for content creators. 
 Suggest ideal filming/content creation locations for the following:
 
@@ -101,7 +114,8 @@ Format your response as JSON with the following structure:
 """
 
     try:
-        response = client.models.generate_content(
+        genai_client = get_client()
+        response = genai_client.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -125,6 +139,8 @@ async def generate_content_ideas(
     trending_topics: str = None,
     count: int = 5
 ) -> List[Dict[str, str]]:
+    from google.genai import types
+    
     prompt = f"""You are a viral content strategist for university student creators.
 Generate {count} unique, trending content ideas for:
 
@@ -150,7 +166,8 @@ Format as JSON array:
 """
 
     try:
-        response = client.models.generate_content(
+        genai_client = get_client()
+        response = genai_client.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(

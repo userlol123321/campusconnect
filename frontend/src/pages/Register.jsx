@@ -244,6 +244,7 @@ export default function Register() {
                   placeholder="Create a password"
                   required
                   minLength={8}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
@@ -267,6 +268,7 @@ export default function Register() {
                   className="input-field pl-12"
                   placeholder="Confirm your password"
                   required
+                  autoComplete="new-password"
                 />
               </div>
             </div>

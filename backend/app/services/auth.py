@@ -1,4 +1,6 @@
 import os
+import secrets
+import logging
 from datetime import datetime, timedelta
 from typing import Optional
 from jose import JWTError, jwt
@@ -9,7 +11,11 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
 
-SECRET_KEY = os.environ.get("SESSION_SECRET", "your-secret-key-change-in-production")
+SECRET_KEY = os.environ.get("SESSION_SECRET")
+if not SECRET_KEY:
+    SECRET_KEY = secrets.token_urlsafe(32)
+    logging.warning("SESSION_SECRET not set! Using random secret (sessions will not persist across restarts)")
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7
 
