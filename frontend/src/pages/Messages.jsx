@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import api from '../utils/api'
 import { useAuth } from '../context/AuthContext'
-import { formatRelativeTime, getInitials } from '../utils/helpers'
+import { getInitials } from '../utils/helpers'
 import toast from 'react-hot-toast'
 
 export default function Messages() {
@@ -185,9 +185,6 @@ export default function Messages() {
                       <span className="font-medium text-gray-900 dark:text-white truncate">
                         {conv.user.full_name || conv.user.username}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {formatRelativeTime(conv.last_message.created_at)}
-                      </span>
                     </div>
                     <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
                       {conv.last_message.sender_id === user?.id ? 'You: ' : ''}
@@ -260,14 +257,14 @@ export default function Messages() {
                       }
                     `}>
                       <p className="whitespace-pre-wrap break-words">{msg.content}</p>
-                      <div className={`flex items-center gap-1 mt-1 text-xs ${isOwn ? 'text-white/70' : 'text-gray-500 dark:text-gray-400'}`}>
-                        <span>{formatRelativeTime(msg.created_at)}</span>
-                        {isOwn && (
-                          msg.is_read 
-                            ? <CheckCheck className="w-4 h-4" />
-                            : <Check className="w-4 h-4" />
-                        )}
-                      </div>
+                      {isOwn && (
+                        <div className="flex items-center justify-end gap-1 mt-2">
+                          {msg.is_read 
+                            ? <CheckCheck className="w-4 h-4 text-white/70" />
+                            : <Check className="w-4 h-4 text-white/70" />
+                          }
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )
