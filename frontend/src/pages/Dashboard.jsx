@@ -34,10 +34,11 @@ export default function Dashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      const [forumsRes, messagesRes, ideasRes] = await Promise.all([
+      const [forumsRes, messagesRes, ideasRes, activitiesRes] = await Promise.all([
         api.get('/api/forums/my-forums'),
         api.get('/api/messages/unread-count'),
-        api.get('/api/content/ideas')
+        api.get('/api/content/ideas'),
+        api.get('/api/content/activities')
       ])
       
       setStats({
@@ -46,14 +47,14 @@ export default function Dashboard() {
         ideas: ideasRes.data.length
       })
       
-      const ideas = ideasRes.data.slice(0, 5).map(idea => ({
-        type: 'idea',
-        title: idea.title,
-        time: idea.created_at,
+      const activities = activitiesRes.data.slice(0, 5).map(activity => ({
+        type: activity.activity_type,
+        title: activity.title,
+        time: activity.created_at,
         icon: Sparkles
       }))
       
-      setRecentActivity(ideas)
+      setRecentActivity(activities)
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error)
     } finally {

@@ -46,6 +46,7 @@ class User(Base):
     messages_received = relationship("Message", foreign_keys="Message.receiver_id", back_populates="receiver", cascade="all, delete-orphan")
     content_ideas = relationship("ContentIdea", back_populates="user", cascade="all, delete-orphan")
     forum_posts = relationship("ForumPost", back_populates="author", cascade="all, delete-orphan")
+    activities = relationship("Activity", back_populates="user", cascade="all, delete-orphan")
 
 
 class Skill(Base):
@@ -149,6 +150,20 @@ class ContentIdea(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(IST))
     
     user = relationship("User", back_populates="content_ideas")
+
+
+class Activity(Base):
+    __tablename__ = "activities"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
+    activity_type = Column(String(50), nullable=False)  # script, location, idea, forum_post, etc
+    title = Column(String(255), nullable=False)
+    description = Column(Text)
+    content = Column(Text)  # For storing generated content
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(IST))
+    
+    user = relationship("User", back_populates="activities")
 
 
 class UniversityDomain(Base):

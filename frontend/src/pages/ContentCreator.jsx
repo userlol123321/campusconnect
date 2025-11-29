@@ -59,6 +59,15 @@ export default function ContentCreator() {
     try {
       const response = await api.post('/api/content/generate-script', scriptForm)
       setScriptResult(response.data)
+      
+      // Auto-save to activity
+      await api.post('/api/content/activity', {
+        activity_type: 'script',
+        title: scriptForm.topic,
+        description: `${scriptForm.content_type} for ${scriptForm.target_platform}`,
+        content: response.data.script?.substring(0, 500)
+      }).catch(() => {})
+      
       toast.success('Script generated successfully!')
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to generate script')
@@ -73,6 +82,15 @@ export default function ContentCreator() {
     try {
       const response = await api.post('/api/content/location-suggestions', locationForm)
       setLocationResult(response.data)
+      
+      // Auto-save to activity
+      await api.post('/api/content/activity', {
+        activity_type: 'location',
+        title: `Location suggestions for ${locationForm.content_type}`,
+        description: locationForm.theme,
+        content: JSON.stringify(response.data.locations)
+      }).catch(() => {})
+      
       toast.success('Location suggestions ready!')
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to get locations')
@@ -87,6 +105,15 @@ export default function ContentCreator() {
     try {
       const response = await api.post('/api/content/generate-ideas', null, { params: ideasForm })
       setIdeasResult(response.data.ideas)
+      
+      // Auto-save to activity
+      await api.post('/api/content/activity', {
+        activity_type: 'idea',
+        title: `Content ideas for ${ideasForm.niche}`,
+        description: `Platform: ${ideasForm.platform}`,
+        content: JSON.stringify(response.data.ideas?.slice(0, 3))
+      }).catch(() => {})
+      
       toast.success('Ideas generated!')
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to generate ideas')

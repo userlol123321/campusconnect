@@ -2,12 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from ..database import get_db
-from ..models import User, ContentIdea
+from ..models import User, ContentIdea, Activity
 from ..schemas.content import (
     ContentIdeaCreate, ContentIdeaResponse,
     ScriptGenerateRequest, ScriptGenerateResponse,
     LocationSuggestionRequest, LocationSuggestionResponse
 )
+from ..schemas.activity import ActivityCreate, ActivityResponse
 from ..services.auth import get_current_user
 from ..services.gemini import generate_script, generate_location_suggestions, generate_content_ideas
 from ..services.rag import retrieve_context, format_context_for_prompt
@@ -193,3 +194,37 @@ async def delete_content_idea(
     db.commit()
     
     return {"message": "Content idea deleted"}
+
+
+@router.post("/activity", response_model=ActivityResponse, status_code=status.HTTP_201_CREATED)
+async def save_activity(
+    activity_data: ActivityCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    activity = Activity(
+        user_id=current_user.id,
+        activity_type=activity_data.activity_type,
+        title=activity_data.title,
+        description=activity_data.description,
+        content=activity_data.content
+    )
+    
+    db.add(activity)
+    db.commit()
+    db.refresh(activity)
+    
+    return activity
+
+
+@router.get("/activities", response_model=List[ActivityResponse])
+async def get_my_activities(
+    limit: int = 10,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    activities = db.query(Activity).filter(
+        Activity.user_id == current_user.id
+    ).order_by(Activity.created_at.desc()).limit(limit).all()
+    
+    return activities
