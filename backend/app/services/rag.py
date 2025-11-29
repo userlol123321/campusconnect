@@ -4,7 +4,7 @@ from the database to augment AI prompts.
 """
 
 from sqlalchemy.orm import Session
-from ..models import ForumPost, ContentIdea, Post
+from ..models import ForumPost, ContentIdea, Post, Forum
 from typing import List, Dict, Any
 import logging
 
@@ -17,15 +17,33 @@ def retrieve_context(
 ) -> Dict[str, Any]:
     """
     Retrieve relevant context from the database to augment the AI prompt.
-    Searches forum posts, content ideas, and user posts for relevant content.
+    Searches forums, forum posts, content ideas, and user posts for relevant content.
     """
     context = {
+        "relevant_forums": [],
         "forum_discussions": [],
         "recent_ideas": [],
         "user_posts": []
     }
     
     try:
+        # Search for relevant forums (by name, description, or skill focus)
+        forums = db.query(Forum).filter(
+            Forum.name.ilike(f"%{query}%") | 
+            Forum.description.ilike(f"%{query}%") | 
+            Forum.skill_focus.ilike(f"%{query}%")
+        ).order_by(Forum.created_at.desc()).limit(limit).all()
+        
+        context["relevant_forums"] = [
+            {
+                "name": f.name,
+                "description": f.description[:200] if f.description else "",
+                "skill_focus": f.skill_focus,
+                "members": len(f.members) if f.members else 0
+            }
+            for f in forums
+        ]
+        
         # Search forum posts for relevant discussions
         forum_posts = db.query(ForumPost).filter(
             ForumPost.content.ilike(f"%{query}%") | ForumPost.title.ilike(f"%{query}%")
@@ -78,6 +96,16 @@ def format_context_for_prompt(context: Dict[str, Any]) -> str:
     Format retrieved context into a readable string for the AI prompt.
     """
     formatted = "\n\n--- RELEVANT CONTEXT FROM COMMUNITY ---\n"
+    
+    if context.get("relevant_forums"):
+        formatted += "\nRelevant Creator Communities (Forums):\n"
+        for i, forum in enumerate(context["relevant_forums"][:3], 1):
+            formatted += f"{i}. {forum['name']} ({forum['members']} members)"
+            if forum['skill_focus']:
+                formatted += f" - Focus: {forum['skill_focus']}"
+            if forum['description']:
+                formatted += f" - {forum['description']}"
+            formatted += "\n"
     
     if context.get("forum_discussions"):
         formatted += "\nRecent Forum Discussions:\n"
