@@ -63,6 +63,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    logging.debug(f"Token created with user_id: {data.get('sub')}, secret_key_length: {len(SECRET_KEY)}")
     return encoded_jwt
 
 
@@ -109,10 +110,15 @@ async def get_current_user(
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id: int = payload.get("sub")
+        user_id = payload.get("sub")
         if user_id is None:
             raise credentials_exception
-    except JWTError:
+        user_id = int(user_id)
+    except JWTError as e:
+        logging.error(f"JWT decode failed: {e}")
+        raise credentials_exception
+    except (ValueError, TypeError) as e:
+        logging.error(f"User ID conversion failed: {e}")
         raise credentials_exception
     
     user = db.query(User).filter(User.id == user_id).first()

@@ -28,11 +28,11 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await api.get('/api/users/me')
       setUser(response.data)
+      setLoading(false)
     } catch (error) {
       console.error('Failed to fetch user:', error)
-      localStorage.removeItem('token')
-      setToken(null)
-    } finally {
+      console.error('Token:', localStorage.getItem('token'))
+      setUser(null)
       setLoading(false)
     }
   }
