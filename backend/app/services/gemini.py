@@ -23,9 +23,12 @@ async def generate_script(
     duration: str = None,
     tone: str = None,
     target_audience: str = None,
-    additional_notes: str = None
+    additional_notes: str = None,
+    rag_context: str = None
 ) -> Dict[str, Any]:
     from google.genai import types
+    
+    context_section = f"\n{rag_context}" if rag_context else ""
     
     prompt = f"""You are an expert content creator and scriptwriter for social media. 
 Generate a complete, engaging script for the following:
@@ -36,7 +39,7 @@ Platform: {target_platform}
 {f'Target Duration: {duration}' if duration else ''}
 {f'Tone: {tone}' if tone else 'Tone: Engaging and authentic'}
 {f'Target Audience: {target_audience}' if target_audience else ''}
-{f'Additional Notes: {additional_notes}' if additional_notes else ''}
+{f'Additional Notes: {additional_notes}' if additional_notes else ''}{context_section}
 
 Please provide:
 1. A complete script with clear sections (hook, intro, main content, call-to-action, outro)
@@ -137,16 +140,19 @@ async def generate_content_ideas(
     niche: str,
     platform: str,
     trending_topics: str = None,
-    count: int = 5
+    count: int = 5,
+    rag_context: str = None
 ) -> List[Dict[str, str]]:
     from google.genai import types
+    
+    context_section = f"\n{rag_context}" if rag_context else ""
     
     prompt = f"""You are a viral content strategist for university student creators.
 Generate {count} unique, trending content ideas for:
 
 Niche: {niche}
 Platform: {platform}
-{f'Consider these trending topics: {trending_topics}' if trending_topics else ''}
+{f'Consider these trending topics: {trending_topics}' if trending_topics else ''}{context_section}
 
 For each idea, provide:
 1. A catchy title

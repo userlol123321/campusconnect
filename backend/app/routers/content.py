@@ -10,6 +10,7 @@ from ..schemas.content import (
 )
 from ..services.auth import get_current_user
 from ..services.gemini import generate_script, generate_location_suggestions, generate_content_ideas
+from ..services.rag import retrieve_context, format_context_for_prompt
 
 router = APIRouter(prefix="/api/content", tags=["Content"])
 
@@ -17,8 +18,18 @@ router = APIRouter(prefix="/api/content", tags=["Content"])
 @router.post("/generate-script", response_model=ScriptGenerateResponse)
 async def generate_script_endpoint(
     request: ScriptGenerateRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
+    # Retrieve relevant context from community (RAG)
+    context = retrieve_context(
+        db=db,
+        query=request.topic,
+        university_domain=current_user.university_domain,
+        limit=5
+    )
+    formatted_context = format_context_for_prompt(context)
+    
     result = await generate_script(
         topic=request.topic,
         content_type=request.content_type,
@@ -26,7 +37,8 @@ async def generate_script_endpoint(
         duration=request.duration,
         tone=request.tone,
         target_audience=request.target_audience,
-        additional_notes=request.additional_notes
+        additional_notes=request.additional_notes,
+        rag_context=formatted_context
     )
     
     return ScriptGenerateResponse(**result)
@@ -54,13 +66,24 @@ async def generate_ideas_endpoint(
     platform: str,
     trending_topics: str = None,
     count: int = 5,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
+    # Retrieve relevant context from community (RAG)
+    context = retrieve_context(
+        db=db,
+        query=niche,
+        university_domain=current_user.university_domain,
+        limit=5
+    )
+    formatted_context = format_context_for_prompt(context)
+    
     ideas = await generate_content_ideas(
         niche=niche,
         platform=platform,
         trending_topics=trending_topics,
-        count=count
+        count=count,
+        rag_context=formatted_context
     )
     
     return {"ideas": ideas}
