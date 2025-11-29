@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
-import json
 
 
 class MessageCreate(BaseModel):
@@ -31,9 +30,6 @@ class MessageResponse(BaseModel):
     
     class Config:
         from_attributes = True
-        json_encoders = {
-            datetime: lambda v: v.isoformat() if v else None
-        }
 
 
 class ConversationResponse(BaseModel):
