@@ -32,8 +32,8 @@ class User(Base):
     university_name = Column(String(255))
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     skills = relationship("Skill", secondary=user_skills, back_populates="users")
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
@@ -65,8 +65,8 @@ class Post(Base):
     media_url = Column(String(500))
     visibility = Column(String(50), default="university")
     author_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     author = relationship("User", back_populates="posts")
 
@@ -82,7 +82,7 @@ class Forum(Base):
     university_domain = Column(String(255))
     is_private = Column(Boolean, default=False)
     creator_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     creator = relationship("User", back_populates="forums_created")
     members = relationship("User", secondary=forum_members, back_populates="forums_joined")
@@ -97,8 +97,8 @@ class ForumPost(Base):
     content = Column(Text, nullable=False)
     forum_id = Column(Integer, ForeignKey("forums.id", ondelete="CASCADE"))
     author_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     forum = relationship("Forum", back_populates="posts")
     author = relationship("User", back_populates="forum_posts")
@@ -112,7 +112,7 @@ class Message(Base):
     sender_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
     receiver_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
     is_read = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     sender = relationship("User", foreign_keys=[sender_id], back_populates="messages_sent")
     receiver = relationship("User", foreign_keys=[receiver_id], back_populates="messages_received")
@@ -128,7 +128,7 @@ class Voiceover(Base):
     duration = Column(Integer)
     visibility = Column(String(50), default="university")
     creator_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     creator = relationship("User", back_populates="voiceovers")
 
@@ -144,7 +144,7 @@ class ContentIdea(Base):
     content_type = Column(String(100))
     target_platform = Column(String(100))
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     user = relationship("User", back_populates="content_ideas")
 
@@ -156,4 +156,4 @@ class UniversityDomain(Base):
     domain = Column(String(255), unique=True, nullable=False)
     university_name = Column(String(255), nullable=False)
     country = Column(String(100))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
