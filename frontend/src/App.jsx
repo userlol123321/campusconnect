@@ -11,6 +11,7 @@ import Forums from './pages/Forums'
 import ForumDetail from './pages/ForumDetail'
 import Messages from './pages/Messages'
 import ContentCreator from './pages/ContentCreator'
+import ActivityDetail from './pages/ActivityDetail'
 import Voiceovers from './pages/Voiceovers'
 import Profile from './pages/Profile'
 import UserProfile from './pages/UserProfile'
@@ -105,6 +106,13 @@ function AppRoutes() {
         <ProtectedRoute>
           <Layout>
             <ContentCreator />
+          </Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/activity/:activityId" element={
+        <ProtectedRoute>
+          <Layout>
+            <ActivityDetail />
           </Layout>
         </ProtectedRoute>
       } />
