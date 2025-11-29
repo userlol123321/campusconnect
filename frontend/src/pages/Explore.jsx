@@ -19,7 +19,7 @@ export default function Explore() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [skillFilter, setSkillFilter] = useState('')
-  const [sameUniversity, setSameUniversity] = useState(false)
+  const [sameUniversity, setSameUniversity] = useState(true)
 
   useEffect(() => {
     fetchUsers()

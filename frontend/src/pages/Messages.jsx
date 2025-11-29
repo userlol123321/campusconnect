@@ -28,6 +28,9 @@ export default function Messages() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [showUserSearch, setShowUserSearch] = useState(false)
+  const [userSearchResults, setUserSearchResults] = useState([])
+  const [searching, setSearching] = useState(false)
 
   useEffect(() => {
     fetchConversations()
@@ -95,6 +98,37 @@ export default function Messages() {
     conv.user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
     conv.user.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
   )
+
+  const handleUserSearch = async (e) => {
+    const query = e.target.value
+    setSearchQuery(query)
+    
+    if (query.trim().length < 2) {
+      setUserSearchResults([])
+      return
+    }
+
+    setSearching(true)
+    try {
+      const response = await api.get('/api/users', { 
+        params: { query: query.trim(), same_university: false }
+      })
+      const existingIds = conversations.map(c => c.user.id)
+      const filtered = response.data.filter(u => !existingIds.includes(u.id))
+      setUserSearchResults(filtered)
+    } catch (error) {
+      console.error('Search failed:', error)
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const startConversation = (searchUser) => {
+    navigate(`/messages/${searchUser.id}`)
+    setShowUserSearch(false)
+    setSearchQuery('')
+    setUserSearchResults([])
+  }
 
   return (
     <div className="h-[calc(100vh-8rem)] flex">
