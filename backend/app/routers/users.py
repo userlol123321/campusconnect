@@ -43,55 +43,6 @@ async def update_profile(
     return current_user
 
 
-@router.get("/{user_id}", response_model=UserPublicResponse)
-async def get_user_profile(
-    user_id: int,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    user = db.query(User).filter(User.id == user_id).first()
-    
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-    
-    return user
-
-
-@router.get("/", response_model=List[UserPublicResponse])
-async def search_users(
-    query: str = None,
-    skill: str = None,
-    same_university: bool = False,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    users_query = db.query(User).filter(User.is_active == True, User.id != current_user.id)
-    
-    if same_university:
-        users_query = users_query.filter(
-            User.university_domain == current_user.university_domain
-        )
-    
-    if query:
-        search = f"%{query}%"
-        users_query = users_query.filter(
-            (User.username.ilike(search)) |
-            (User.full_name.ilike(search)) |
-            (User.bio.ilike(search))
-        )
-    
-    if skill:
-        users_query = users_query.join(User.skills).filter(
-            Skill.name.ilike(f"%{skill}%")
-        )
-    
-    users = users_query.limit(50).all()
-    return users
-
-
 @router.get("/university/members", response_model=List[UserPublicResponse])
 async def get_university_members(
     current_user: User = Depends(get_current_user),
@@ -130,3 +81,52 @@ async def add_skill(
         db.commit()
     
     return {"message": "Skill added successfully", "skill": skill.name}
+
+
+@router.get("/", response_model=List[UserPublicResponse])
+async def search_users(
+    query: str = None,
+    skill: str = None,
+    same_university: bool = False,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    users_query = db.query(User).filter(User.is_active == True, User.id != current_user.id)
+    
+    if same_university:
+        users_query = users_query.filter(
+            User.university_domain == current_user.university_domain
+        )
+    
+    if query:
+        search = f"%{query}%"
+        users_query = users_query.filter(
+            (User.username.ilike(search)) |
+            (User.full_name.ilike(search)) |
+            (User.bio.ilike(search))
+        )
+    
+    if skill:
+        users_query = users_query.join(User.skills).filter(
+            Skill.name.ilike(f"%{skill}%")
+        )
+    
+    users = users_query.limit(50).all()
+    return users
+
+
+@router.get("/{user_id}", response_model=UserPublicResponse)
+async def get_user_profile(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.id == user_id).first()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    return user
