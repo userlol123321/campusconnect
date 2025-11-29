@@ -9,7 +9,9 @@ export const formatDateTime = (date) => {
 }
 
 export const formatRelativeTime = (date) => {
-  return formatDistanceToNow(new Date(date), { addSuffix: true })
+  if (!date) return ''
+  const dateObj = typeof date === 'string' ? new Date(date) : date
+  return formatDistanceToNow(dateObj, { addSuffix: true })
 }
 
 export const truncateText = (text, maxLength = 100) => {
