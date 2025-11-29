@@ -8,7 +8,7 @@ from ..schemas.content import (
     ScriptGenerateRequest, ScriptGenerateResponse,
     LocationSuggestionRequest, LocationSuggestionResponse
 )
-from ..schemas.activity import ActivityCreate, ActivityResponse
+from ..schemas.activity import ActivityCreate, ActivityResponse, ActivityDetailResponse
 from ..services.auth import get_current_user
 from ..services.gemini import generate_script, generate_location_suggestions, generate_content_ideas
 from ..services.rag import retrieve_context, format_context_for_prompt
@@ -228,3 +228,46 @@ async def get_my_activities(
     ).order_by(Activity.created_at.desc()).limit(limit).all()
     
     return activities
+
+
+@router.get("/activities/{activity_id}", response_model=ActivityDetailResponse)
+async def get_activity_detail(
+    activity_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    activity = db.query(Activity).filter(
+        Activity.id == activity_id,
+        Activity.user_id == current_user.id
+    ).first()
+    
+    if not activity:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Activity not found"
+        )
+    
+    return activity
+
+
+@router.delete("/activities/{activity_id}")
+async def delete_activity(
+    activity_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    activity = db.query(Activity).filter(
+        Activity.id == activity_id,
+        Activity.user_id == current_user.id
+    ).first()
+    
+    if not activity:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Activity not found"
+        )
+    
+    db.delete(activity)
+    db.commit()
+    
+    return {"message": "Activity deleted successfully"}

@@ -48,6 +48,7 @@ export default function Dashboard() {
       })
       
       const activities = activitiesRes.data.slice(0, 5).map(activity => ({
+        id: activity.id,
         type: activity.activity_type,
         title: activity.title,
         time: activity.created_at,
@@ -126,7 +127,11 @@ export default function Dashboard() {
           ) : recentActivity.length > 0 ? (
             <div className="space-y-4">
               {recentActivity.map((activity, index) => (
-                <div key={index} className="flex items-center gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+                <Link 
+                  key={index}
+                  to={`/activity/${activity.id}`}
+                  className="flex items-center gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-600/50 transition-colors"
+                >
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center">
                     <activity.icon className="w-5 h-5 text-white" />
                   </div>
@@ -137,7 +142,7 @@ export default function Dashboard() {
                       {formatRelativeTime(activity.time)}
                     </p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (

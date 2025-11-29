@@ -60,12 +60,12 @@ export default function ContentCreator() {
       const response = await api.post('/api/content/generate-script', scriptForm)
       setScriptResult(response.data)
       
-      // Auto-save to activity
+      // Auto-save to activity (full script)
       await api.post('/api/content/activity', {
         activity_type: 'script',
         title: scriptForm.topic,
         description: `${scriptForm.content_type} for ${scriptForm.target_platform}`,
-        content: response.data.script?.substring(0, 500)
+        content: JSON.stringify(response.data)
       }).catch(() => {})
       
       toast.success('Script generated successfully!')
@@ -83,12 +83,12 @@ export default function ContentCreator() {
       const response = await api.post('/api/content/location-suggestions', locationForm)
       setLocationResult(response.data)
       
-      // Auto-save to activity
+      // Auto-save to activity (full locations)
       await api.post('/api/content/activity', {
         activity_type: 'location',
         title: `Location suggestions for ${locationForm.content_type}`,
         description: locationForm.theme,
-        content: JSON.stringify(response.data.locations)
+        content: JSON.stringify(response.data)
       }).catch(() => {})
       
       toast.success('Location suggestions ready!')
@@ -106,12 +106,12 @@ export default function ContentCreator() {
       const response = await api.post('/api/content/generate-ideas', null, { params: ideasForm })
       setIdeasResult(response.data.ideas)
       
-      // Auto-save to activity
+      // Auto-save to activity (full ideas)
       await api.post('/api/content/activity', {
         activity_type: 'idea',
         title: `Content ideas for ${ideasForm.niche}`,
         description: `Platform: ${ideasForm.platform}`,
-        content: JSON.stringify(response.data.ideas?.slice(0, 3))
+        content: JSON.stringify(response.data.ideas)
       }).catch(() => {})
       
       toast.success('Ideas generated!')

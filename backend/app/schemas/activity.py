@@ -15,7 +15,13 @@ class ActivityResponse(BaseModel):
     activity_type: str
     title: str
     description: Optional[str] = None
+    content: Optional[str] = None
     created_at: datetime
     
     class Config:
         from_attributes = True
+
+
+class ActivityDetailResponse(ActivityResponse):
+    """Detailed response with full content for viewing"""
+    pass
