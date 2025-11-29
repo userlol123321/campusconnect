@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
 
-SECRET_KEY = os.environ.get("SESSION_SECRET")
-if not SECRET_KEY:
-    SECRET_KEY = secrets.token_urlsafe(32)
-    logging.warning("SESSION_SECRET not set! Using random secret (sessions will not persist across restarts)")
+SECRET_KEY = os.environ.get("SESSION_SECRET", "dev-secret-key-change-in-production-unicontent-2024")
+if os.environ.get("SESSION_SECRET"):
+    logging.info("Using SESSION_SECRET from environment")
+else:
+    logging.warning("SESSION_SECRET not set! Using development default key (DO NOT USE IN PRODUCTION)")
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7
