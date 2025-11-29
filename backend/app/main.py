@@ -18,7 +18,8 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(
     title="UniContent - University Content Creator Platform",
     description="A social media content-creation platform for university students",
-    version="1.0.0"
+    version="1.0.0",
+    redirect_slashes=False
 )
 
 app.add_middleware(
